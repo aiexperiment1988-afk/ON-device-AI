@@ -2,149 +2,150 @@
 
 # Local RAG Assistant
 
-Apne hi documents (PDF, Word, Excel, PowerPoint, text) ko padh kar
-sawaal-jawab karne wala, poori tarah **offline** Python app. Koi data
-internet par nahi jaata, sab kuch aapke PC par chalta hai.
+A fully **offline** Python app that reads your own documents (PDF, Word,
+Excel, PowerPoint, text) and answers questions about them. Nothing is sent
+to the internet; everything runs on your own PC.
 
 Model: `Ollama` | Database: `ChromaDB` | UI: `Tkinter`
 
 ---
 
-## 1. Zaroorat (Requirements)
+## 1. Requirements
 
-- **Python 3.10 – 3.13** (3.14 par CrewAI nahi chalega)
-- **[Ollama](https://ollama.com)** installed aur chal raha ho
-- Windows par (scanned PDF padhne ke liye) **[Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki)**
+- **Python 3.10 – 3.13** (CrewAI will not install on 3.14)
+- **[Ollama](https://ollama.com)** installed and running
+- On Windows, **[Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki)**
+  (needed to read scanned PDFs)
 
 ---
 
-## 2. Setup (ek baar karna hai)
+## 2. Setup (one-time)
 
-### 2.1 Models download karein
+### 2.1 Download the models
 ```
 ollama pull nomic-embed-text
 ollama pull mistral-q2
 ollama pull qwen3.5:4b
 ```
-(`mistral-q2` ya `qwen3.5` ki jagah apni pasand ka model bhi use kar sakte hain —
-neeche "Models badalna" section dekhein)
+(You can use a different chat model instead of `mistral-q2` or `qwen3.5` —
+see "Changing models" below.)
 
-### 2.2 Python libraries install karein
+### 2.2 Install the Python libraries
 ```
 pip install ollama chromadb pymupdf pytesseract pillow python-docx openpyxl python-pptx
 pip install crewai "mcp<2"
 ```
 
-### 2.3 Saari files ek hi folder mein rakhein
+### 2.3 Keep all the files in one folder
 ```
 my-rag-app/
-├── rag_app (4).py      ← main app, isi ko chalana hai
+├── rag_app (4).py      ← the main app, run this one
 ├── crew_report.py       ← AI report writer (CrewAI)
-├── mail_server.py        ← email bhejne wala MCP server
-├── mail_client.py         ← app aur mail_server ko jodta hai
+├── mail_server.py        ← MCP server that sends email
+├── mail_client.py         ← connects the app to mail_server
 ```
 
-### 2.4 Email bhejna ho toh (optional)
-Google Account mein **2-Step Verification** on karke
-[App Password](https://myaccount.google.com/apppasswords) banayein,
-phir ek baar Command Prompt mein:
+### 2.4 To send reports by email (optional)
+Turn on **2-Step Verification** on your Google Account, create an
+[App Password](https://myaccount.google.com/apppasswords), then run once
+in Command Prompt:
 ```
-setx MAIL_USER "aapka@gmail.com"
+setx MAIL_USER "you@gmail.com"
 setx MAIL_APP_PASSWORD "16-digit-app-password"
 ```
-Isके baad Command Prompt **band karke nayi** kholein.
+**Close** Command Prompt and open a **new** one afterwards.
 
 ---
 
-## 3. Chalana (Run)
+## 3. Running the app
 
 ```
 cd my-rag-app
 python "rag_app (4).py"
 ```
 
-Window khulte hi `docs` folder (ya jo folder aapne pehle chuna tha) **apne aap
-index hona shuru ho jaata hai**.
+As soon as the window opens, it starts indexing the `docs` folder (or
+whichever folder you picked before) automatically.
 
 ---
 
-## 4. App ka istemal
+## 4. Using the app
 
-| Button / Jagah | Kaam |
+| Button / area | What it does |
 |---|---|
-| **Choose folder** | Documents wala poora folder chunein (sub-folders bhi padhe jaate hain) |
-| **+** (chat ke paas) | Ek ya kai files seedha add karein, poora folder chune bina |
-| **Index now** | Folder ko dobara check karein — sirf nayi/badli files hi index hoti hain |
-| Sawaal wala box + **Ask** | Apne documents se sawaal poochhein, jawab source ke saath milega |
-| **New chat** | Naya session shuru karein (purana session list mein save rehta hai) |
-| Left side **Sessions list** | Purani chat kholein ya delete karein (aakhri 20 sessions save hoti hain) |
-| **Make report** | 3 AI agents (Researcher → Writer → Reviewer) se poori report banayein (dheema, par behtar) |
-| **Quick report** | Ek hi model-call se tez report banayein |
-| **Email report** | Bani hui report ko Gmail se kisi ko bhejein |
-| **Stop** | Chal raha kaam rokein |
-| **Indexing log** tab | Kya ho raha hai, uska poora record |
+| **Choose folder** | Pick the folder with your documents (sub-folders are read too) |
+| **+** (next to the chat box) | Add one or more files directly, without picking a whole folder |
+| **Index now** | Re-check the folder — only new or changed files are indexed |
+| Question box + **Ask** | Ask about your documents; the answer comes with its sources |
+| **New chat** | Start a new session (the old one stays in the session list) |
+| Left-side **Sessions list** | Open or delete a past chat (the last 20 sessions are kept) |
+| **Make report** | Build a full report with 3 AI agents (Researcher → Writer → Reviewer); slower but more thorough |
+| **Quick report** | Build a report with a single model call; faster |
+| **Email report** | Send a saved report to someone over Gmail |
+| **Stop** | Stop whatever is running |
+| **Indexing log** tab | Full record of what is happening |
 
-**Follow-up sawaal** kaam karte hain: "iske fayde batao" jaisa sawaal
-pichhle sawaal ko dekh kar samjha jaata hai.
+**Follow-up questions work:** a question like "what are its benefits"
+is understood using the previous question.
 
-**Context full ho jaaye** toh popup aata hai — naya session shuru karke
-wahi sawaal dobara poochha ja sakta hai.
+**When the context fills up**, a popup appears — start a new session and
+it asks your question again automatically.
 
 ---
 
-## 5. Folder structure (app khud banata hai)
+## 5. Folder structure (created automatically)
 
 ```
 my-rag-app/
-├── docs/            ← aapke documents (ya jo folder chuna)
-├── rag_db/          ← ChromaDB — indexed data
-├── sessions/         ← saari chat history (XML files)
-└── reports/          ← banayi gayi Word reports
+├── docs/            ← your documents (or whichever folder you chose)
+├── rag_db/          ← ChromaDB — the indexed data
+├── sessions/         ← all chat history (XML files)
+└── reports/          ← Word reports that were generated
 ```
 
-`rag_db` aur `sessions` folder ko delete na karein, warna purana data
-chala jaayega.
+Don't delete the `rag_db` or `sessions` folders, or the old data will be
+lost.
 
 ---
 
-## 6. Models badalna
+## 6. Changing models
 
-`rag_app (4).py` ke upar yeh settings hain:
+These settings are near the top of `rag_app (4).py`:
 ```python
-CHAT_MODEL = "mistral-q2"       # normal sawaal-jawab
-EMBED_MODEL = "nomic-embed-text" # ⚠️ badlo toh poora dobara index hoga
+CHAT_MODEL = "mistral-q2"       # normal questions and answers
+EMBED_MODEL = "nomic-embed-text" # ⚠️ changing this re-indexes everything
 ```
-`crew_report.py` mein:
+And in `crew_report.py`:
 ```python
 CREW_MODEL = "qwen3.5:4b"       # Make report / Quick report
 ```
 
-| Kya badla | Dobara indexing zaroori? |
+| What you change | Re-indexing needed? |
 |---|---|
-| `CHAT_MODEL` ya `CREW_MODEL` | Nahi |
-| `EMBED_MODEL`, `CHUNK_SIZE`, `CHUNK_OVERLAP` | **Haan** |
+| `CHAT_MODEL` or `CREW_MODEL` | No |
+| `EMBED_MODEL`, `CHUNK_SIZE`, `CHUNK_OVERLAP` | **Yes** |
 
 ---
 
 ## 7. Common problems
 
-| Dikkat | Wajah / Fix |
+| Problem | Cause / fix |
 |---|---|
-| "No extractable text" | Scanned PDF hai; Tesseract install/path check karein |
-| Indexing bahut slow | Model CPU par chal raha hai (`ollama ps` se check karein); bada file ho toh embedding mein time lagna normal hai |
-| Report bananе mein bahut time | CPU par 3-agent flow slow hota hai — **Quick report** use karein, ya `crew_report.py` mein `reasoning_effort="none"` set karein |
-| Email error: "Set MAIL_USER..." | Command Prompt nayi kholni thi setx ke baad |
-| Email error: login failed | Normal Gmail password nahi, **App Password** chahiye |
+| "No extractable text" | It's a scanned PDF; check that Tesseract is installed and its path is correct |
+| Indexing is very slow | The model is running on CPU (check with `ollama ps`); large files simply take longer to embed |
+| Report takes a very long time | The 3-agent flow is slow on CPU — use **Quick report**, or set `reasoning_effort="none"` in `crew_report.py` |
+| Email error: "Set MAIL_USER..." | You need to open a new Command Prompt after running `setx` |
+| Email error: login failed | Use a Gmail **App Password**, not your normal password |
 
 ---
 
-## 8. Limits (abhi yeh nahi hota)
+## 8. Current limits
 
-- `.doc`, `.xls`, `.ppt` (purane formats) nahi padhta — naye format mein save karein
-- Office files ke andar ki images OCR nahi hoti
-- OCR sirf English ke liye set hai
-- Ek hi system par chalta hai, kai logon ke liye nahi bana
+- Older formats `.doc`, `.xls`, `.ppt` aren't read — save them in the newer format
+- Images inside Office files aren't OCR'd
+- OCR is set up for English only
+- Built for one person on one PC, not for multiple users
 
 ---
 
-*Is project mein Claude (Anthropic) se madad li gayi hai.*
+*This project was built with help from Claude (Anthropic).*
