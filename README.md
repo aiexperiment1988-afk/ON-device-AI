@@ -21,7 +21,21 @@ Model: `Ollama` | Database: `ChromaDB` | UI: `Tkinter`
 
 ## 2. Setup (one-time)
 
-### 2.1 Download the models
+### 2.1 Create a virtual environment (recommended)
+This keeps the project's libraries separate from the rest of your
+computer. Inside your project folder, run:
+```
+python -m venv venv
+```
+Then activate it (do this every time you open a new Command Prompt
+before running the app):
+```
+venv\Scripts\activate
+```
+Your prompt should now start with `(venv)`. Keep it active for the rest
+of this setup and whenever you run the app.
+
+### 2.2 Download the models
 ```
 ollama pull nomic-embed-text
 ollama pull mistral-q2
@@ -30,22 +44,23 @@ ollama pull qwen3.5:4b
 (You can use a different chat model instead of `mistral-q2` or `qwen3.5` —
 see "Changing models" below.)
 
-### 2.2 Install the Python libraries
+### 2.3 Install the Python libraries
 ```
 pip install ollama chromadb pymupdf pytesseract pillow python-docx openpyxl python-pptx
 pip install crewai "mcp<2"
 ```
 
-### 2.3 Keep all the files in one folder
+### 2.4 Keep all the files in one folder
 ```
 my-rag-app/
+├── venv/                 ← created in step 2.1
 ├── rag_app (4).py      ← the main app, run this one
 ├── crew_report.py       ← AI report writer (CrewAI)
 ├── mail_server.py        ← MCP server that sends email
 ├── mail_client.py         ← connects the app to mail_server
 ```
 
-### 2.4 To send reports by email (optional)
+### 2.5 To send reports by email (optional)
 Turn on **2-Step Verification** on your Google Account, create an
 [App Password](https://myaccount.google.com/apppasswords), then run once
 in Command Prompt:
@@ -61,6 +76,7 @@ setx MAIL_APP_PASSWORD "16-digit-app-password"
 
 ```
 cd my-rag-app
+venv\Scripts\activate
 python "rag_app (4).py"
 ```
 
